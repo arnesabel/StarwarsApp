@@ -1,0 +1,5 @@
+version: '3.8'
+
+services:
+  # Future services can be added here
+  # For example: database, email service, etc.
