@@ -1,5 +1,9 @@
 using StarWars.Web.Components;
 using MudBlazor.Services;
+using Microsoft.EntityFrameworkCore;
+using StarWars.Infrastructure.Data;
+using StarWars.Domain.Repositories;
+using StarWars.Infrastructure.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +13,15 @@ builder.Services.AddRazorComponents()
 
 // Add MudBlazor services
 builder.Services.AddMudServices();
+
+// Add DbContext
+builder.Services.AddDbContext<StarWarsDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") 
+        ?? "Data Source=starwars.db"));
+
+// Register repositories
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IOtpRepository, OtpRepository>();
 
 var app = builder.Build();
 
