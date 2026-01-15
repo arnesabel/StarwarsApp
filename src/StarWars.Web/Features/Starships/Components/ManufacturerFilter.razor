@@ -1,0 +1,74 @@
+@using StarWars.Application.Starships.Interfaces
+
+<div class="manufacturer-filter">
+    <label for="manufacturer-select">Filter by Manufacturer:</label>
+    <select id="manufacturer-select" 
+            class="form-select" 
+            @bind="_selectedValue"
+            @bind:after="OnSelectionChanged">
+        <option value="">All Manufacturers</option>
+        @foreach (var manufacturer in Manufacturers)
+        {
+            <option value="@manufacturer">@manufacturer</option>
+        }
+    </select>
+</div>
+
+<style>
+    .manufacturer-filter {
+        margin-bottom: 20px;
+    }
+
+    .manufacturer-filter label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .form-select {
+        width: 100%;
+        max-width: 400px;
+        padding: 8px 12px;
+        font-size: 16px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background-color: white;
+        cursor: pointer;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+</style>
+
+@code {
+    [Parameter]
+    public IEnumerable<string> Manufacturers { get; set; } = [];
+
+    [Parameter]
+    public string? SelectedManufacturer { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SelectedManufacturerChanged { get; set; }
+
+    private string _selectedValue = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _selectedValue = SelectedManufacturer ?? string.Empty;
+        base.OnParametersSet();
+    }
+
+    private async Task OnSelectionChanged()
+    {
+        var newValue = string.IsNullOrWhiteSpace(_selectedValue) ? null : _selectedValue.Trim();
+        if (SelectedManufacturer != newValue)
+        {
+            SelectedManufacturer = newValue;
+            await SelectedManufacturerChanged.InvokeAsync(SelectedManufacturer);
+        }
+    }
+}

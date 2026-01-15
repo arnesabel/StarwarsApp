@@ -12,4 +12,17 @@ public interface IStarshipService
     /// </summary>
     /// <returns>A list of all starships</returns>
     Task<IEnumerable<StarshipDto>> GetAllStarshipsAsync();
+
+    /// <summary>
+    /// Extracts unique manufacturers from all starships
+    /// </summary>
+    /// <returns>A list of unique manufacturer names</returns>
+    Task<IEnumerable<string>> GetManufacturersAsync();
+
+    /// <summary>
+    /// Filters starships by manufacturer
+    /// </summary>
+    /// <param name="manufacturer">The manufacturer name to filter by. If null or empty, returns all starships.</param>
+    /// <returns>A filtered list of starships</returns>
+    Task<IEnumerable<StarshipDto>> GetStarshipsByManufacturerAsync(string? manufacturer);
 }

@@ -20,7 +20,7 @@
             {
                 @foreach (var starship in Starships)
                 {
-                    <tr>
+                    <tr @key="starship.Uid">
                         <td><strong>@starship.Name</strong></td>
                         <td>@starship.Model</td>
                         <td>@starship.Manufacturer</td>

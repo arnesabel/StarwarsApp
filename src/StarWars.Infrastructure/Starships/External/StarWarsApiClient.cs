@@ -14,7 +14,6 @@ public class StarWarsApiClient : IStarWarsApiClient
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<StarWarsApiClient> _logger;
-    private const string BaseUrl = "https://swapi.tech/api";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -26,7 +25,7 @@ public class StarWarsApiClient : IStarWarsApiClient
     {
         _httpClient = httpClient;
         _logger = logger;
-        _httpClient.BaseAddress = new Uri(BaseUrl);
+        // BaseAddress is set in Program.cs via AddHttpClient
     }
 
     public async Task<IEnumerable<StarshipDto>> GetAllStarshipsAsync()
@@ -39,7 +38,7 @@ public class StarWarsApiClient : IStarWarsApiClient
         {
             try
             {
-                var response = await _httpClient.GetAsync($"/api/starships?page={currentPage}&limit=10");
+                var response = await _httpClient.GetAsync($"starships?page={currentPage}&limit=10");
                 response.EnsureSuccessStatusCode();
 
                 var content = await response.Content.ReadAsStringAsync();
@@ -86,7 +85,7 @@ public class StarWarsApiClient : IStarWarsApiClient
     {
         try
         {
-            var response = await _httpClient.GetAsync($"/api/starships/{uid}");
+            var response = await _httpClient.GetAsync($"starships/{uid}");
             response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync();

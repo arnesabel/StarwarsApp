@@ -26,4 +26,42 @@ public class StarshipService : IStarshipService
 
         return _cachedStarships;
     }
+
+    public async Task<IEnumerable<string>> GetManufacturersAsync()
+    {
+        var starships = await GetAllStarshipsAsync();
+
+        // Extract unique manufacturers, handling comma-separated values
+        var manufacturers = starships
+            .SelectMany(s => s.Manufacturer.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            .Select(m => m.Trim())
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct()
+            .OrderBy(m => m)
+            .ToList();
+
+        return manufacturers;
+    }
+
+    public async Task<IEnumerable<StarshipDto>> GetStarshipsByManufacturerAsync(string? manufacturer)
+    {
+        if (string.IsNullOrWhiteSpace(manufacturer))
+        {
+            return await GetAllStarshipsAsync();
+        }
+
+        var starships = await GetAllStarshipsAsync();
+        var trimmedManufacturer = manufacturer.Trim();
+
+        // Filter starships by manufacturer (handles comma-separated manufacturer fields)
+        var filtered = starships
+            .Where(s => !string.IsNullOrWhiteSpace(s.Manufacturer) &&
+                s.Manufacturer
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(m => m.Trim())
+                    .Contains(trimmedManufacturer, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+
+        return filtered;
+    }
 }

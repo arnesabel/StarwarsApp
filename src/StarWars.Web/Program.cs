@@ -23,15 +23,11 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IOtpRepository, OtpRepository>();
 
 // Register Starships feature services
-// Use MockStarWarsApiClient for testing (switch to StarWarsApiClient for real API)
-builder.Services.AddScoped<IStarWarsApiClient, MockStarWarsApiClient>();
-
-// Uncomment below and comment above to use real API:
-// builder.Services.AddHttpClient<IStarWarsApiClient, StarWarsApiClient>(client =>
-// {
-//     client.BaseAddress = new Uri("https://swapi.tech");
-//     client.DefaultRequestHeaders.Add("Accept", "application/json");
-// });
+builder.Services.AddHttpClient<IStarWarsApiClient, StarWarsApiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://swapi.tech/api/");
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 builder.Services.AddScoped<IStarshipService, StarshipService>();
 
 var app = builder.Build();
@@ -40,13 +36,11 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-
-
+app.UseStaticFiles();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
