@@ -3,6 +3,8 @@
 @using StarWars.Application.Starships.DTOs
 @using StarWars.Application.Starships.Interfaces
 @inject IStarshipService StarshipService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Starships</PageTitle>
 
@@ -86,9 +88,18 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Best practice: Load data after first render to ensure loading state is visible immediately
         if (firstRender)
         {
+            // Simple auth check
+            var isAuthenticated = await JSRuntime.InvokeAsync<bool>("eval", 
+                "sessionStorage.getItem('isAuthenticated') === 'true'");
+            
+            if (!isAuthenticated)
+            {
+                Navigation.NavigateTo("/login", forceLoad: true);
+                return;
+            }
+            
             await LoadStarships();
         }
     }

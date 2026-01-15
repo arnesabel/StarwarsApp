@@ -1,7 +1,26 @@
-﻿@page "/"
+@page "/"
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Simple check: if not authenticated, go to login
+            var isAuthenticated = await JSRuntime.InvokeAsync<bool>("eval", 
+                "sessionStorage.getItem('isAuthenticated') === 'true'");
+            
+            if (isAuthenticated)
+            {
+                Navigation.NavigateTo("/starships", forceLoad: true);
+            }
+            else
+            {
+                Navigation.NavigateTo("/login", forceLoad: true);
+            }
+        }
+    }
+}

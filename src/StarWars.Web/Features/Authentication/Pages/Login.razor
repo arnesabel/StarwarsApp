@@ -1,0 +1,110 @@
+@page "/login"
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Microsoft.AspNetCore.Components.Web
+@rendermode InteractiveServer
+@using StarWars.Application.Authentication.Interfaces
+@using Microsoft.JSInterop
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Login</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Login</h3>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @errorMessage
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="username" 
+                               @bind="username" 
+                               @bind:event="oninput"
+                               placeholder="Enter your username"
+                               disabled="@isLoading" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" 
+                               class="form-control" 
+                               id="password" 
+                               @bind="password" 
+                               @bind:event="oninput"
+                               placeholder="Enter your password"
+                               disabled="@isLoading" />
+                        <small class="form-text text-muted">Default: admin / admin123</small>
+                    </div>
+
+                    <button class="btn btn-primary w-100" 
+                            @onclick="HandleLogin" 
+                            disabled="@(isLoading || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))">
+                        @if (isLoading)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        }
+                        Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string? errorMessage;
+    private bool isLoading = false;
+
+    private async Task HandleLogin()
+    {
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Please enter both username and password.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var result = await AuthService.LoginAsync(username, password);
+            
+            if (result.Success && result.UserId.HasValue)
+            {
+                // Simple: store in sessionStorage
+                await JSRuntime.InvokeVoidAsync("eval", 
+                    "sessionStorage.setItem('isAuthenticated', 'true'); sessionStorage.setItem('userId', '" + result.UserId.Value + "');");
+                
+                // Redirect to starships
+                Navigation.NavigateTo("/starships", forceLoad: true);
+            }
+            else
+            {
+                errorMessage = result.Message ?? "Invalid username or password. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"An error occurred: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

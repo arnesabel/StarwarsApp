@@ -1,3 +1,7 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">StarWars.Web</a>
@@ -14,11 +18,47 @@
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="starships">
-                <span class="bi bi-rocket-takeoff-fill" aria-hidden="true"></span> Starships
-            </NavLink>
-        </div>
+        @if (isAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="starships">
+                    <span class="bi bi-rocket-takeoff-fill" aria-hidden="true"></span> Starships
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <button class="nav-link btn btn-link text-start w-100 border-0" @onclick="HandleLogout" style="color: inherit; text-decoration: none;">
+                    <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="login">
+                    <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> Login
+                </NavLink>
+            </div>
+        }
     </nav>
 </div>
+
+@code {
+    private bool isAuthenticated = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            isAuthenticated = await JSRuntime.InvokeAsync<bool>("eval", 
+                "sessionStorage.getItem('isAuthenticated') === 'true'");
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleLogout()
+    {
+        await JSRuntime.InvokeVoidAsync("eval", "sessionStorage.removeItem('isAuthenticated'); sessionStorage.removeItem('userId');");
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}
 
